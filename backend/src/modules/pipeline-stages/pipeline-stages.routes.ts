@@ -34,8 +34,9 @@ pipelineStagesRouter.post('/', requireRole(UserRole.ADMIN, UserRole.MANAGER), as
 });
 
 pipelineStagesRouter.patch('/:id', requireRole(UserRole.ADMIN, UserRole.MANAGER), async (request, response) => {
+  const stageId = z.string().uuid().parse(request.params.id);
   const input = stageUpdateSchema.parse(request.body);
-  const existing = await prisma.pipelineStage.findUnique({ where: { id: request.params.id } });
+  const existing = await prisma.pipelineStage.findUnique({ where: { id: stageId } });
   if (!existing) throw new AppError(404, 'Pipeline stage not found');
 
   const isWon = input.isWon ?? existing.isWon;
@@ -46,13 +47,13 @@ pipelineStagesRouter.patch('/:id', requireRole(UserRole.ADMIN, UserRole.MANAGER)
 });
 
 pipelineStagesRouter.delete('/:id', requireRole(UserRole.ADMIN, UserRole.MANAGER), async (request, response) => {
-  const existing = await prisma.pipelineStage.findUnique({
-    where: { id: request.params.id },
-    select: { id: true, name: true, _count: { select: { opportunities: true } } },
-  });
+  const stageId = z.string().uuid().parse(request.params.id);
+  const existing = await prisma.pipelineStage.findUnique({ where: { id: stageId } });
   if (!existing) throw new AppError(404, 'Pipeline stage not found');
-  if (existing._count.opportunities > 0) {
-    throw new AppError(409, `Move the ${existing._count.opportunities} ${existing._count.opportunities === 1 ? 'opportunity' : 'opportunities'} out of ${existing.name} before deleting this stage`);
+
+  const opportunityCount = await prisma.opportunity.count({ where: { stageId } });
+  if (opportunityCount > 0) {
+    throw new AppError(409, `Move the ${opportunityCount} ${opportunityCount === 1 ? 'opportunity' : 'opportunities'} out of ${existing.name} before deleting this stage`);
   }
 
   await prisma.pipelineStage.delete({ where: { id: existing.id } });
