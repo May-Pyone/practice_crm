@@ -33,6 +33,8 @@ async function main() {
       create: { name, position, probability, isWon, isLost }
     });
   }
+
+  console.log(`Seed complete: ensured admin account ${admin.email} and ${stages.length} pipeline stages.`);
 }
 
 main()
