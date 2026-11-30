@@ -46,6 +46,9 @@ services:
     command: npm run dev -- --host 0.0.0.0
     environment:
       VITE_API_URL: http://localhost:3000/api
+      VITE_SHOW_DEMO_CREDENTIALS: ${VITE_SHOW_DEMO_CREDENTIALS:-false}
+      VITE_DEMO_EMAIL: ${VITE_DEMO_EMAIL:-}
+      VITE_DEMO_PASSWORD: ${VITE_DEMO_PASSWORD:-}
     ports:
       - "5173:5173"
     volumes:

@@ -47,6 +47,8 @@ Password: admin123
 
 This is a development-only starting account. Create a replacement administrator in **Settings** before using the application with real data.
 
+To show local-only test credentials beneath the login form, set `VITE_SHOW_DEMO_CREDENTIALS=true`, `VITE_DEMO_EMAIL`, and `VITE_DEMO_PASSWORD` in your uncommitted `.env` file. Do not set these variables in Railway: Vite makes all `VITE_*` values public in the browser.
+
 ## Useful commands
 
 ```bash

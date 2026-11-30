@@ -7,6 +7,12 @@ import type { User } from '../../types/crm';
 type LoginResponse = { token: string; user: User };
 type SetupStatus = { setupRequired: boolean };
 
+const demoCredentials = import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === 'true'
+  && import.meta.env.VITE_DEMO_EMAIL
+  && import.meta.env.VITE_DEMO_PASSWORD
+  ? { email: import.meta.env.VITE_DEMO_EMAIL, password: import.meta.env.VITE_DEMO_PASSWORD }
+  : null;
+
 export function LoginPage() {
   const setSession = useAuthStore((state) => state.setSession);
   const [setupRequired, setSetupRequired] = useState<boolean | null>(null);
@@ -54,5 +60,6 @@ export function LoginPage() {
     {error && <p className="form-error">{error}</p>}
     <button className="primary-button" disabled={submitting || setupRequired === null}>{submitting ? (isSetup ? 'Creating account…' : 'Signing in…') : (isSetup ? 'Create administrator account' : 'Sign in')}</button>
     {isSetup && <p className="hint">This setup form is available only until the first account is created.</p>}
+    {demoCredentials && <p className="hint">Development test account: {demoCredentials.email} / {demoCredentials.password}</p>}
   </form></main>;
 }
