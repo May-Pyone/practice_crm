@@ -24,12 +24,21 @@ An Odoo-inspired local CRM built with React, Express, Prisma, and PostgreSQL.
 cp .env.example .env
 docker compose up -d --build
 docker compose exec backend npx prisma migrate dev --name init
-docker compose exec backend npx prisma db seed
 ```
 
 Open <http://localhost:5173>.
 
-## Initial local login
+## First administrator account
+
+When the database has no users, the login screen shows a one-time setup form. Complete it to create the first administrator account; the form is then permanently replaced by the normal sign-in screen.
+
+For a pre-populated local development account, run:
+
+```bash
+docker compose exec backend npm run db:seed
+```
+
+This creates:
 
 ```text
 Email:    admin@local.crm
