@@ -47,18 +47,19 @@ export function SettingsPage() {
   }
 
   const label = section === 'users' ? 'user' : section === 'teams' ? 'team' : 'stage';
+  const isSaving = createUser.isPending || createTeam.isPending || createStage.isPending;
   const changeSection = (nextSection: SettingsSection) => { setSection(nextSection); setShowForm(false); };
 
   return <>
     <div className="page-heading">
       <div><p className="eyebrow">Administration</p><h1>Settings</h1><p>Manage people, sales teams, and pipeline stages.</p></div>
-      <button className="primary-button" onClick={() => setShowForm((value) => !value)}>+ New {label}</button>
+      <button className="primary-button" disabled={isSaving} onClick={() => setShowForm((value) => !value)}>+ New {label}</button>
     </div>
 
     <div className="tabs">
-      <button className={section === 'users' ? 'active' : ''} onClick={() => changeSection('users')}>Users</button>
-      <button className={section === 'teams' ? 'active' : ''} onClick={() => changeSection('teams')}>Teams</button>
-      <button className={section === 'stages' ? 'active' : ''} onClick={() => changeSection('stages')}>Pipeline stages</button>
+      <button disabled={isSaving} className={section === 'users' ? 'active' : ''} onClick={() => changeSection('users')}>Users</button>
+      <button disabled={isSaving} className={section === 'teams' ? 'active' : ''} onClick={() => changeSection('teams')}>Teams</button>
+      <button disabled={isSaving} className={section === 'stages' ? 'active' : ''} onClick={() => changeSection('stages')}>Pipeline stages</button>
     </div>
 
     {showForm && <form className="form-card" onSubmit={submit}>
@@ -83,7 +84,7 @@ export function SettingsPage() {
           <fieldset className="stage-outcome-fieldset"><legend>Stage outcome</legend><label className="checkbox-label"><input type="radio" name="outcome" value="OPEN" defaultChecked />Open / other</label><label className="checkbox-label"><input type="radio" name="outcome" value="WON" />Won</label><label className="checkbox-label"><input type="radio" name="outcome" value="LOST" />Lost</label></fieldset>
         </div>
       </>}
-      <div className="form-actions"><button className="primary-button">Save {label}</button><button type="button" className="secondary-button" onClick={() => setShowForm(false)}>Cancel</button></div>
+      <div className="form-actions"><button className="primary-button" disabled={isSaving}>{isSaving ? `Saving ${label}…` : `Save ${label}`}</button><button type="button" className="secondary-button" disabled={isSaving} onClick={() => setShowForm(false)}>Cancel</button></div>
     </form>}
 
     <div className="table-panel"><table><thead>{section === 'users' ? <tr><th>Name</th><th>Email</th><th>Role</th><th>Team</th></tr> : section === 'teams' ? <tr><th>Team</th><th>Manager</th><th>Members</th></tr> : <tr><th>Stage</th><th>Position</th><th>Probability</th><th>Type</th></tr>}</thead><tbody>{section === 'users' ? users.map((user) => <tr key={user.id}><td><strong>{user.name}</strong></td><td>{user.email}</td><td><span className="badge">{user.role.replace('_', ' ')}</span></td><td>{user.team?.name ?? '—'}</td></tr>) : section === 'teams' ? teams.map((team) => <tr key={team.id}><td><strong>{team.name}</strong></td><td>{team.manager?.name ?? '—'}</td><td>{team.members?.length ?? 0}</td></tr>) : stages.map((stage) => <tr key={stage.id}><td><strong>{stage.name}</strong></td><td>{stage.position}</td><td>{stage.probability}%</td><td>{stage.isWon ? 'Won' : stage.isLost ? 'Lost' : 'Open'}</td></tr>)}</tbody></table></div>

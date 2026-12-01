@@ -275,13 +275,13 @@ export function OpportunitiesPage() {
         <h1>Pipeline</h1>
         <p>Drag a deal into a stage, or manage a column from its settings icon.</p>
       </div>
-      <button className="primary-button" onClick={openNewOpportunity}>+ New opportunity</button>
+      <button className="primary-button" disabled={create.isPending} onClick={openNewOpportunity}>+ New opportunity</button>
     </div>
     {removeOpportunity.error && <p className="form-error">{removeOpportunity.error.message}</p>}
 
-    {showForm && <div className="modal-backdrop" onMouseDown={closeNewOpportunity}>
+    {showForm && <div className="modal-backdrop" onMouseDown={() => !create.isPending && closeNewOpportunity()}>
       <form className="form-card compact-form modal-card" role="dialog" aria-modal="true" aria-labelledby="new-opportunity-title" onMouseDown={(event) => event.stopPropagation()} onSubmit={submit}>
-        <div className="modal-heading"><h2 id="new-opportunity-title">New opportunity</h2><button className="modal-close" type="button" onClick={closeNewOpportunity} aria-label="Close new opportunity form">×</button></div>
+        <div className="modal-heading"><h2 id="new-opportunity-title">New opportunity</h2><button className="modal-close" type="button" disabled={create.isPending} onClick={closeNewOpportunity} aria-label="Close new opportunity form">×</button></div>
         <div className="form-grid">
           <label>Deal name<input name="title" autoFocus required /></label>
           <label>Expected revenue<input name="amount" type="number" min="0" /></label>
@@ -291,7 +291,7 @@ export function OpportunitiesPage() {
           <label>Contact email<input name="contactEmail" type="email" value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} placeholder="name@example.com" /></label>
           <label>Contact phone<input name="contactPhone" value={contactPhone} onChange={(event) => setContactPhone(event.target.value)} placeholder="Phone number" /></label>
         </div>
-        <div className="form-actions"><button className="primary-button">Create opportunity</button><button type="button" className="secondary-button" onClick={closeNewOpportunity}>Cancel</button></div>
+        <div className="form-actions"><button className="primary-button" disabled={create.isPending}>{create.isPending ? 'Creating…' : 'Create opportunity'}</button><button type="button" className="secondary-button" disabled={create.isPending} onClick={closeNewOpportunity}>Cancel</button></div>
       </form>
     </div>}
 
